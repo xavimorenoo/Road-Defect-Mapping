@@ -1,14 +1,27 @@
 # Road Defect Mapping Using Computer Vision
 
-[Leer en español](README.es.md)
+[English version](README.en.md) · [Descargar v0.1.0](https://github.com/xavimorenoo/Road-Defect-Mapping/releases/latest) · [Memoria de la UPC](https://upcommons.upc.edu/server/api/core/bitstreams/8a34cbb0-28f9-4d07-8dc9-e9a979de3df1/content)
 
-**v0.1.0.** Author of the bachelor’s thesis: Xavier Moreno Oliva, Universitat Politècnica de Catalunya, June 2025.
+**Toolkit de evaluación de defectos viales en Python.** Surgió del TFG de Xavier Moreno Oliva en la Universitat Politècnica de Catalunya, presentado en junio de 2025 y calificado con un **9,5/10**.
 
-This edition provides a local command-line tool for evaluating road-defect predictions and preparing cross-validation manifests. It includes synthetic labels and predictions. It requires Python 3.12 or 3.13, with the standard library as its only runtime dependency.
+![Diagrama del flujo. La CLI lee etiquetas y predicciones YOLO para calcular métricas por clase, o un manifiesto para generar particiones. Ambos comandos escriben JSON.](docs/media/workflow-es.webp)
 
-## Run the synthetic example
+## Qué hace
 
-Download the ZIP from [Releases](https://github.com/xavimorenoo/Road-Defect-Mapping/releases/latest), extract it and open a terminal in the extracted folder. Run:
+- **`evaluate`** compara las detecciones de un modelo con anotaciones de referencia y calcula AP, precisión, exhaustividad, F1 y mAP.
+- **`split`** crea particiones reproducibles de validación cruzada. Las imágenes de una misma secuencia se mantienen juntas en la validación.
+
+La edición pública funciona con Python 3.12 o 3.13 y la biblioteca estándar. La memoria documenta el entrenamiento y el ajuste de YOLO para producir las detecciones.
+
+## Ejemplos en carretera
+
+![Fotografías reales. A la izquierda, un bache en un camino asfaltado. A la derecha, una carretera con una red de grietas en el pavimento.](docs/media/pavement-examples.webp)
+
+*Izquierda, bache en el condado de Monaghan. Derecha, pavimento agrietado. Son fotografías de referencia del tipo de problema que aborda el TFG. [Créditos y licencia CC0](docs/media/ATTRIBUTION.md).*
+
+## Ejecutar el ejemplo sintético
+
+Descarga el ZIP desde [Releases](https://github.com/xavimorenoo/Road-Defect-Mapping/releases/latest), descomprímelo y abre una terminal en la carpeta extraída. Ejecuta:
 
 ```sh
 python -m road_defect evaluate --labels examples/labels --predictions examples/predictions
@@ -16,41 +29,45 @@ python -m road_defect split --manifest examples/fold-input.json
 python -m unittest discover -s tests -v
 ```
 
-The example contains one annotated sample and one negative sample. The high-confidence false positive comes first in the confidence ranking for class D00. It gives D00 an AP of 0.5 and a four-class mAP of **0.875** at IoU 0.50. This number describes the synthetic example.
+El ejemplo contiene una muestra anotada y otra negativa. Para D00, la predicción con mayor confianza es un falso positivo. El AP de D00 es 0,5 y el mAP de las cuatro clases a IoU 0,50 es **0,875**. Este valor corresponde al ejemplo sintético.
 
-## Evaluate your own predictions
+![Resultados del ejemplo ejecutado. El gráfico muestra el AP por clase y un mAP de 0,875. La matriz indica qué muestras se reservan para validación en cada partición.](docs/media/cli-results-es.webp)
 
-Each named image needs a `.txt` file with `class cx cy width height` rows in the ground-truth folder. An empty file represents a negative image. A missing prediction file represents no predictions. Matching uses the filename stem and normalized bounding boxes.
+*Visualizaciones generadas directamente a partir del JSON que devuelven los dos comandos con los ejemplos sintéticos del repositorio.*
 
-Use `--prediction-format ultralytics` for `class cx cy width height confidence`. Use `--prediction-format thesis` for `class confidence cx cy width height`. The class indices are 0 for D00 (cracks), 1 for D10 (worn road markings), 2 for D20 (potholes) and 3 for D40 (manhole covers). Apply the equivalent class mapping before evaluation.
+## Evaluar predicciones propias
 
-The tool reports per-class AP, precision, recall, F1 and TP/FP/FN at the chosen IoU threshold. AP uses an interpolated precision envelope, ranked by confidence across images. The macro averages use all four classes. The evaluator takes text only and leaves dataset files in place.
+Cada imagen necesita un archivo `.txt` con filas `clase cx cy ancho alto` en la carpeta de anotaciones. Un archivo vacío representa una imagen negativa. La ausencia de un archivo de predicciones equivale a cero predicciones. El evaluador empareja los archivos por el nombre sin extensión y usa cajas normalizadas.
 
-The split tool uses explicit group identifiers, such as a capture sequence. It keeps related images together within validation folds. This split method is intended for new experiments. The historical thesis splits remain a separate source of evidence.
+Usa `--prediction-format ultralytics` para `clase cx cy ancho alto confianza`. Usa `--prediction-format thesis` para `clase confianza cx cy ancho alto`. Los índices de clase son 0 para D00 (grietas), 1 para D10 (pintura vial deteriorada), 2 para D20 (baches) y 3 para D40 (tapas de alcantarilla). Aplica el mapa de clases correspondiente antes de evaluar.
 
-## Thesis workflow and results
+La herramienta calcula AP, precisión, exhaustividad, F1 y TP/FP/FN por clase al umbral IoU elegido. El AP integra la envolvente de precisión con las predicciones ordenadas por confianza. Las medias macro utilizan las cuatro clases. La CLI lee anotaciones en texto y conserva los archivos de datos en su lugar.
 
-The thesis trained an Ultralytics YOLO11l detector on RDD2022, fine-tuned it with the smaller Road Damage Detection dataset and compared model averaging with prediction ensembling. Weighted Boxes Fusion combines predicted boxes across models. Weights & Biases recorded the historical training experiments.
+Para nuevos experimentos, la herramienta de particiones acepta identificadores de grupo, como una secuencia de captura. Mantiene las imágenes relacionadas juntas en cada partición de validación. Las particiones históricas del TFG se conservan como evidencia independiente.
 
-| Evaluation | Metric | Result |
+## Método y resultados del TFG
+
+El TFG entrenó un detector Ultralytics YOLO11l en RDD2022, lo ajustó con el conjunto reducido Road Damage Detection y comparó el promedio de modelos con la combinación de predicciones. Weighted Boxes Fusion combina las cajas predichas por varios modelos. Weights & Biases registró los experimentos de entrenamiento.
+
+| Evaluación | Métrica | Resultado |
 | --- | --- | ---: |
-| Five-fold validation | Precision | 0.704 ± 0.010 |
-| Five-fold validation | Recall | 0.632 ± 0.006 |
-| Five-fold validation | mAP@0.50 | 0.690 ± 0.005 |
-| Five-fold validation | mAP@0.50–0.95 | 0.378 ± 0.004 |
-| Held-out test | mAP@0.50, mean of the five fold models | 0.529 |
-| Held-out test | mAP@0.50, ensemble with Weighted Boxes Fusion | 0.566 |
+| Validación cruzada de cinco particiones | Precisión | 0,704 ± 0,010 |
+| Validación cruzada de cinco particiones | Exhaustividad | 0,632 ± 0,006 |
+| Validación cruzada de cinco particiones | mAP@0,50 | 0,690 ± 0,005 |
+| Validación cruzada de cinco particiones | mAP@0,50–0,95 | 0,378 ± 0,004 |
+| Prueba reservada | mAP@0,50, media de los cinco modelos | 0,529 |
+| Prueba reservada | mAP@0,50, combinación con Weighted Boxes Fusion | 0,566 |
 
-The dispersion shown for validation is the standard deviation across folds. Figures come from Tables 4.1 and 4.2 of the thesis. This edition tests the evaluation stage independently. Reproducing model training and the historical figures requires the original data split, weights and environment. [UPC thesis](https://upcommons.upc.edu/server/api/core/bitstreams/8a34cbb0-28f9-4d07-8dc9-e9a979de3df1/content)
+La dispersión indicada en validación es la desviación estándar entre particiones. Los datos proceden de los cuadros 4.1 y 4.2 de la memoria. Esta edición permite probar la fase de evaluación de forma independiente. Reproducir el entrenamiento y las cifras históricas requiere la partición de datos, los pesos y el entorno originales. [Memoria de la UPC](https://upcommons.upc.edu/server/api/core/bitstreams/8a34cbb0-28f9-4d07-8dc9-e9a979de3df1/content)
 
-## Data and release scope
+## Datos y alcance de la edición
 
-Obtain RDD2022 and Road Damage Detection from the sources below. Record the dataset version, class mapping, attribution and permissions before using or sharing data. Training and inference take place in a separate ML environment and can export predictions in the documented text format.
+Obtén RDD2022 y Road Damage Detection de las fuentes citadas. Registra la versión, el mapa de clases, la atribución y los permisos antes de usar o compartir datos. El entrenamiento y la inferencia se ejecutan en un entorno de ML independiente y pueden exportar predicciones en el formato de texto anterior.
 
-- RDD2022, Arya et al., CRDDC 2022. [Source on Figshare](https://doi.org/10.6084/m9.figshare.21431547.v1)
-- Road Damage Detection, new-workspace-kj87b. [Source on Roboflow Universe](https://universe.roboflow.com/new-workspace-kj87b/road-damage-detection-iicdh)
+- RDD2022, Arya et al., CRDDC 2022. [Depósito en Figshare](https://doi.org/10.6084/m9.figshare.21431547.v1)
+- Road Damage Detection, new-workspace-kj87b. [Ficha en Roboflow Universe](https://universe.roboflow.com/new-workspace-kj87b/road-damage-detection-iicdh)
 
-This release includes evaluation, split preparation, synthetic examples and tests. It excludes the original datasets, images, model weights, experiment logs and Git history.
+Esta edición incluye evaluación, preparación de particiones, ejemplos sintéticos y pruebas. Excluye los conjuntos de datos originales, las imágenes, los pesos, los registros de experimentos y el historial del repositorio académico.
 
-The project owner manages changes to the official repository. Pull requests
-are limited to invited collaborators. See the [usage terms](LICENSE).
+El autor gestiona los cambios del repositorio oficial. Las pull requests
+están limitadas a colaboradores invitados. Consulta los [términos de uso](LICENSE).
