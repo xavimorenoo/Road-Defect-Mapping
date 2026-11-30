@@ -1,0 +1,8 @@
+[
+  {"id": "synthetic-01", "group": "sequence-a"},
+  {"id": "synthetic-02", "group": "sequence-a"},
+  {"id": "synthetic-03", "group": "sequence-b"},
+  {"id": "synthetic-04", "group": "sequence-c"},
+  {"id": "synthetic-05", "group": "sequence-d"},
+  {"id": "synthetic-06", "group": "sequence-e"}
+]

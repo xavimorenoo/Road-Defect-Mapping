@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.pt
+*.pth
+*.safetensors
+*.onnx
+data/
+datasets/
+models/
+Models/
+results/
+Results/
+runs/
+wandb/
+dist/
