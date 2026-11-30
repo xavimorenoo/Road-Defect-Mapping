@@ -2,13 +2,13 @@
 
 [Read in English](README.md)
 
-**Candidato v0.1.0 para revisión del titular.** Autor del TFG: Xavier Moreno Oliva, Universitat Politècnica de Catalunya, junio de 2025.
+**v0.1.0.** Autor del TFG: Xavier Moreno Oliva, Universitat Politècnica de Catalunya, junio de 2025.
 
 Esta edición ofrece una herramienta de terminal para evaluar detecciones de defectos viales y preparar particiones de validación cruzada. Incluye etiquetas y predicciones sintéticas. Funciona con Python 3.12 o 3.13 y su única dependencia de ejecución es la biblioteca estándar.
 
 ## Ejecutar el ejemplo sintético
 
-Descomprime el paquete y abre una terminal en la carpeta extraída. Ejecuta:
+Descarga el ZIP desde [Releases](https://github.com/xavimorenoo/Road-Defect-Mapping/releases/latest), descomprímelo y abre una terminal en la carpeta extraída. Ejecuta:
 
 ```sh
 python -m road_defect evaluate --labels examples/labels --predictions examples/predictions
@@ -41,7 +41,7 @@ El TFG entrenó un detector Ultralytics YOLO11l en RDD2022, lo ajustó con el co
 | Prueba reservada | mAP@0,50, media de los cinco modelos | 0,529 |
 | Prueba reservada | mAP@0,50, combinación con Weighted Boxes Fusion | 0,566 |
 
-La dispersión indicada en validación es la desviación estándar entre particiones. Los datos proceden de los cuadros 4.1 y 4.2 de la memoria. Este candidato permite probar la fase de evaluación de forma independiente. Reproducir el entrenamiento y las cifras históricas requiere la partición de datos, los pesos y el entorno originales. [Memoria de la UPC](https://upcommons.upc.edu/server/api/core/bitstreams/8a34cbb0-28f9-4d07-8dc9-e9a979de3df1/content)
+La dispersión indicada en validación es la desviación estándar entre particiones. Los datos proceden de los cuadros 4.1 y 4.2 de la memoria. Esta edición permite probar la fase de evaluación de forma independiente. Reproducir el entrenamiento y las cifras históricas requiere la partición de datos, los pesos y el entorno originales. [Memoria de la UPC](https://upcommons.upc.edu/server/api/core/bitstreams/8a34cbb0-28f9-4d07-8dc9-e9a979de3df1/content)
 
 ## Datos y alcance de la edición
 
@@ -50,7 +50,7 @@ Obtén RDD2022 y Road Damage Detection de las fuentes citadas. Registra la versi
 - RDD2022, Arya et al., CRDDC 2022. [Depósito en Figshare](https://doi.org/10.6084/m9.figshare.21431547.v1)
 - Road Damage Detection, new-workspace-kj87b. [Ficha en Roboflow Universe](https://universe.roboflow.com/new-workspace-kj87b/road-damage-detection-iicdh)
 
-Este candidato incluye evaluación, preparación de particiones, ejemplos sintéticos y pruebas. La edición propuesta excluye datos, imágenes, pesos, registros de experimentos e historial del repositorio original. La distribución queda pendiente de revisión y confirmación de la licencia por el titular.
+Esta edición incluye evaluación, preparación de particiones, ejemplos sintéticos y pruebas. Excluye los conjuntos de datos originales, las imágenes, los pesos, los registros de experimentos y el historial del repositorio académico.
 
 El autor gestiona los cambios del repositorio oficial. Las pull requests
-están limitadas a colaboradores invitados. Consulta los [términos de uso propuestos](LICENSE).
+están limitadas a colaboradores invitados. Consulta los [términos de uso](LICENSE).
